@@ -1,117 +1,80 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Project Requirements Document
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+The **codeguide-starter-fullstack** repository is a modern boilerplate for scaffolding a full-stack web application. In this project, it serves as the foundation to build a **web-based scientific calculator** similar to a TI-84. The template comes with user authentication, a dashboard layout, database integration, component library, theming, and infrastructure setup so you can focus on the calculator logic and UI.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+This calculator app is being built to give users a powerful, account-backed tool they can access anywhere. Key objectives are: (1) let users sign up and securely log in, (2) give them a responsive, feature-rich calculator interface, (3) store calculation history and custom settings in a database, and (4) ensure high reliability and maintainability. Success criteria include: users can register and log in, perform scientific calculations accurately, view and manage their history, and switch between light and dark modes seamlessly.
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+**In-Scope (Version 1.0):**
+- User registration and login via Better Auth.  
+- Protected dashboard where the calculator is rendered.  
+- Core scientific calculator UI with display, keypad, and mode indicators (DEG/RAD).  
+- Calculation engine for basic and scientific operations (trigonometry, exponents, logs).  
+- PostgreSQL database integration via Drizzle ORM for saving and retrieving calculation history and user settings.  
+- Light and dark mode theming using Tailwind CSS.  
+- Unit tests for the calculation engine (using Jest).  
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
+**Out-of-Scope (Later Phases):**
+- Graphing capabilities (plotting functions).  
+- Advanced program editing (TI-84 programs).  
+- Mobile-native versions (iOS/Android).  
+- Third-party integrations (e.g., cloud storage beyond default database).  
+- Multi-language localization.  
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+1. A new user visits the public landing page and clicks "Sign Up." They enter their email and password, complete registration via Better Auth, then are redirected to the protected dashboard. An existing user clicks "Sign In," authenticates, and arrives at the same dashboard.
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+2. On the dashboard, the user sees the calculator’s main display at the top, a grid keypad below, and a side panel listing past calculations. They input an expression (e.g., `sin(45) + 3^2`), press "=", and see the result. They can toggle between light/dark mode and view or clear their history. All operations get saved automatically to their account. 
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **User Authentication**: Registration, login, logout, password reset using Better Auth.  
+- **Protected Dashboard**: Next.js App Router layout that wraps the `Calculator` component for authenticated users only.  
+- **Scientific Calculator UI**: `Display`, `Keypad`, and `Key` components built with shadcn/ui and Tailwind CSS.  
+- **Calculation Engine**: `lib/calculator-engine.ts` with functions for parsing expressions, handling operator precedence, and computing results.  
+- **History & Settings**: API routes or server actions to save and fetch user’s calculation history and preference (DEG/RAD) to/from PostgreSQL via Drizzle ORM.  
+- **Theming**: Light and dark mode switch stored in user settings or local storage.  
+- **Testing**: Jest-based unit tests covering parsing logic, all operators, edge cases (division by zero, invalid syntax).  
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
-
----
+- **Frontend Framework**: Next.js (App Router) with React and TypeScript.  
+- **UI Library**: shadcn/ui components + Tailwind CSS v4 for styling.  
+- **Backend & Server**: Next.js Server Components and API Routes (or Server Actions).  
+- **Authentication**: Better Auth (credential-based auth).  
+- **Database**: PostgreSQL accessed via Drizzle ORM (type-safe schema definitions).  
+- **State Management**: React `useState` / `useEffect` / Context for simple state; consider Zustand for advanced scenarios.  
+- **Testing**: Jest for unit tests, React Testing Library for component tests.  
+- **Containerization**: Docker for dev and production environment consistency.  
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+- **Performance**: Calculator UI should respond to key presses under 50ms. Server requests (save/load history) under 200ms latency.  
+- **Security**: All API endpoints require authentication; use HTTPS; secure cookies or tokens. Protect against XSS/CSRF.  
+- **Scalability**: Database schema supports large history tables. Code structure allows adding new features (graphing) without major refactors.  
+- **Usability**: Accessible keyboard navigation for keypad, ARIA labels for screen readers, high contrast in both themes.  
+- **Reliability**: 99.9% uptime for critical auth and save/load operations.  
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- **Better Auth** is available and configured with environment variables (client ID, secrets).  
+- **PostgreSQL** instance is provisioned and accessible from the Next.js app.  
+- **Drizzle ORM** will generate type-safe queries; migrations are applied before running the app.  
+- **Tailwind CSS** configuration is in place with dark mode support toggled via a CSS class.  
+- The calculator engine will be built in-house; no external math library unless explicitly adopted.  
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **Expression Parsing Complexity**: Building a robust parser (Shunting-Yard algorithm) can be tricky. Mitigation: write comprehensive unit tests and consider using a battle-tested library (math.js) if time is short.  
+- **State Management Overhead**: As scientific functions and modes increase, React Context alone may bloat. Mitigation: introduce Zustand or Jotai early if state logic becomes hard to follow.  
+- **Database Rate Limits**: If a user generates very frequent save operations (every key press), it could overload the database. Mitigation: batch saves or debounce history writes.  
+- **UI Responsiveness**: Large history lists could slow down render. Mitigation: paginate or virtualize history panel.  
+- **Auth Edge Cases**: Handle token expiration, password resets, and session expiry gracefully.  
 
 ---
 
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This PRD provides a clear, unambiguous foundation for the AI to generate subsequent technical documents (Tech Stack Document, Frontend Guidelines, Backend Structure, etc.) without missing details or assumptions.

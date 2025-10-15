@@ -1,14 +1,18 @@
 flowchart TD
-  Start[Landing Page]
-  SignUpPage[Sign Up Page]
-  SignInPage[Sign In Page]
-  AuthAPI[Authentication API Endpoint]
-  DashboardPage[Dashboard Page]
-  Start -->|Select Sign Up| SignUpPage
-  Start -->|Select Sign In| SignInPage
-  SignUpPage -->|Submit Credentials| AuthAPI
-  SignInPage -->|Submit Credentials| AuthAPI
-  AuthAPI -->|Success| DashboardPage
-  AuthAPI -->|Error| SignUpPage
-  AuthAPI -->|Error| SignInPage
-  DashboardPage -->|Click Logout| Start
+    Start[User visits app]
+    Start --> SignIn[Sign in or Sign up]
+    SignIn --> AuthCheck{Authenticated
+    ?}
+    AuthCheck -->|Yes| Dashboard[Dashboard page with Calculator component]
+    AuthCheck -->|No| SignIn
+    Dashboard --> LoadCalc[Load Calculator component\nfetch user history and settings]
+    LoadCalc --> Display[Display calculator interface]
+    Display --> Keypad[Keypad input]
+    Keypad --> CalcEngine[Calculator Engine in lib slash calculator dash engine]
+    CalcEngine --> Display
+    Display --> SaveHistory[Save calculation to database]
+    SaveHistory --> APIHistory[POST api slash history route]
+    APIHistory --> DB[PostgreSQL via Drizzle ORM]
+    Dashboard --> Settings[Open settings dialog]
+    Settings --> UpdateSettings[POST api slash settings route]
+    UpdateSettings --> DB
